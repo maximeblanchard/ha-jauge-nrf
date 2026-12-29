@@ -1,0 +1,47 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Configurer une Jauge NRF",
+        "description": "Choisis le capteur source à suivre puis sélectionne directement l'appareil Jauge NRF (servo, LDR et batterie sont détectés automatiquement).",
+        "data": {
+          "name": "Nom de la jauge",
+          "source_entity": "Capteur source à suivre",
+          "device_id": "Appareil Jauge NRF",
+          "ldr_threshold": "Seuil LDR mode nuit (%)",
+          "min_delta": "Seuil mort mouvement servo (°)",
+          "table": "Table valeur:angle (ex. 0:180, 500:145, 3000:65, 6000:0)",
+          "battery_capacity_mah": "Capacité pile (mAh)",
+          "sleep_current_ua": "Courant de veille (µA)",
+          "servo_current_ma": "Courant moyen servo @ 3,2V (mA)"
+        }
+      }
+    },
+    "error": {
+      "invalid_table": "Indique au moins 2 points au format valeur:angle séparés par des virgules.",
+      "no_servo_entity": "Cet appareil ne contient pas d'entité servo_position."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Modifier la Jauge NRF",
+        "data": {
+          "name": "Nom de la jauge",
+          "source_entity": "Capteur source à suivre",
+          "device_id": "Appareil Jauge NRF",
+          "ldr_threshold": "Seuil LDR mode nuit (%)",
+          "min_delta": "Seuil mort mouvement servo (°)",
+          "table": "Table valeur:angle (ex. 0:180, 500:145, 3000:65, 6000:0)",
+          "battery_capacity_mah": "Capacité pile (mAh)",
+          "sleep_current_ua": "Courant de veille (µA)",
+          "servo_current_ma": "Courant moyen servo @ 3,2V (mA)"
+        }
+      }
+    },
+    "error": {
+      "invalid_table": "Indique au moins 2 points au format valeur:angle séparés par des virgules.",
+      "no_servo_entity": "Cet appareil ne contient pas d'entité servo_position."
+    }
+  }
+}

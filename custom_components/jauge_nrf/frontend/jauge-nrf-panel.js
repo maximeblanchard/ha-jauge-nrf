@@ -1,3 +1,121 @@
+const I18N = {
+  fr: {
+    source: "Source", none_cfg: "Aucune jauge configurée", none_h2: "Aucune Jauge NRF configurée",
+    none_p: "Ajoute-en une depuis Paramètres → Appareils et services → + Ajouter une intégration → Jauge NRF.",
+    status_none: "Aucune jauge", status_pause: "En pause", status_night: "Mode nuit", status_ok: "Actif",
+    btn_sync: "🔄 Synchro", btn_pause: "⏸ Pause", btn_enable: "▶ Activer", btn_save: "💾 Enregistrer tout",
+    btn_save_bottom: "💾 Enregistrer toute la configuration", btn_sort: "↕ Trier", btn_add: "+ Ajouter un point",
+    btn_test: "🎯 Tester", btn_ang: "🎯 Angle", btn_val: "🎯 Valeur", btn_test_buzz: "Tester le bip",
+    btn_read_ldr: "☀️ Lire LDR", preview_lbl: "Prévisualisation live de l'aiguille",
+    state_life: "État & autonomie", src_val: "Valeur source", target_ang: "Angle cible",
+    bat: "Batterie", volt: "Tension", life: "Autonomie", moves_24h: "Mouvements 24h",
+    est_cons: "Conso estimée", method: "Méthode", table_h2: "Table de calibration Valeur → Angle",
+    buzz_h2: "🔔 Alertes Buzzer (500 ms)",
+    buzz_low: "Seuil <b>bas</b> (bip quand la valeur passe sous)",
+    buzz_high: "Seuil <b>haut</b> (bip quand la valeur dépasse)",
+    buzz_note: "Les bips sont automatiquement coupés en mode nuit (LDR < seuil).",
+    gen_h2: "⚙️ Paramètres généraux", ldr_lbl: "Seuil LDR mode nuit (%)",
+    ldr_sub: "Sous ce seuil, le mode nuit s'active · Actuel", delta_lbl: "Seuil mort mouvement servo (°)",
+    cap_lbl: "Capacité pile (mAh)", t_min2: "Ajoute au moins 2 points avant d'enregistrer",
+    t_saved: "✅ Configuration enregistrée", t_save_err: "Erreur d'enregistrement",
+    t_servo_ok: "🎯 Test servo", t_servo_err: "Erreur test servo",
+    t_buzz_ok: "🔔 Bip buzzer 500 ms envoyé", t_buzz_err: "Erreur test buzzer",
+    t_sync: "🔄 Synchro forcée", t_ldr: "☀️ Lecture LDR + batterie demandée (≤ 5,5 s)...", t_ldr_err: "Erreur lecture LDR",
+  },
+  en: {
+    source: "Source", none_cfg: "No gauge configured", none_h2: "No Jauge NRF configured",
+    none_p: "Add one from Settings → Devices & services → + Add integration → Jauge NRF.",
+    status_none: "No gauge", status_pause: "Paused", status_night: "Night mode", status_ok: "Active",
+    btn_sync: "🔄 Sync", btn_pause: "⏸ Pause", btn_enable: "▶ Enable", btn_save: "💾 Save all",
+    btn_save_bottom: "💾 Save configuration", btn_sort: "↕ Sort", btn_add: "+ Add point",
+    btn_test: "🎯 Test", btn_ang: "🎯 Angle", btn_val: "🎯 Value", btn_test_buzz: "Test beep",
+    btn_read_ldr: "☀️ Read LDR", preview_lbl: "Live needle preview",
+    state_life: "Status & battery life", src_val: "Source value", target_ang: "Target angle",
+    bat: "Battery", volt: "Voltage", life: "Battery life", moves_24h: "Moves 24h",
+    est_cons: "Est. draw", method: "Method", table_h2: "Value → Angle calibration table",
+    buzz_h2: "🔔 Buzzer alerts (500 ms)",
+    buzz_low: "<b>Low</b> threshold (beep when value drops below)",
+    buzz_high: "<b>High</b> threshold (beep when value exceeds)",
+    buzz_note: "Beeps are automatically muted in night mode (LDR < threshold).",
+    gen_h2: "⚙️ General settings", ldr_lbl: "LDR night mode threshold (%)",
+    ldr_sub: "Below this threshold, night mode is active · Current", delta_lbl: "Servo dead-band (°)",
+    cap_lbl: "Battery capacity (mAh)", t_min2: "Add at least 2 points before saving",
+    t_saved: "✅ Configuration saved", t_save_err: "Save error",
+    t_servo_ok: "🎯 Servo test", t_servo_err: "Servo test error",
+    t_buzz_ok: "🔔 500 ms buzzer beep sent", t_buzz_err: "Buzzer test error",
+    t_sync: "🔄 Sync forced", t_ldr: "☀️ LDR + battery read requested (≤ 5.5 s)...", t_ldr_err: "LDR read error",
+  },
+  de: {
+    source: "Quelle", none_cfg: "Keine Anzeige konfiguriert", none_h2: "Keine Jauge NRF konfiguriert",
+    none_p: "Füge eine unter Einstellungen → Geräte & Dienste → + Integration hinzufügen → Jauge NRF hinzu.",
+    status_none: "Keine Anzeige", status_pause: "Pausiert", status_night: "Nachtmodus", status_ok: "Aktiv",
+    btn_sync: "🔄 Sync", btn_pause: "⏸ Pause", btn_enable: "▶ Aktivieren", btn_save: "💾 Alles speichern",
+    btn_save_bottom: "💾 Konfiguration speichern", btn_sort: "↕ Sortieren", btn_add: "+ Punkt hinzufügen",
+    btn_test: "🎯 Testen", btn_ang: "🎯 Winkel", btn_val: "🎯 Wert", btn_test_buzz: "Piepton testen",
+    btn_read_ldr: "☀️ LDR lesen", preview_lbl: "Live-Zeigervorschau",
+    state_life: "Status & Laufzeit", src_val: "Quellwert", target_ang: "Zielwinkel",
+    bat: "Batterie", volt: "Spannung", life: "Laufzeit", moves_24h: "Beweg. 24h",
+    est_cons: "Gesch. Verbrauch", method: "Methode", table_h2: "Kalibrierungstabelle Wert → Winkel",
+    buzz_h2: "🔔 Buzzer-Alarme (500 ms)",
+    buzz_low: "<b>Untere</b> Schwelle (Piepton darunter)",
+    buzz_high: "<b>Obere</b> Schwelle (Piepton darüber)",
+    buzz_note: "Pieptöne sind im Nachtmodus (LDR < Schwelle) automatisch stumm.",
+    gen_h2: "⚙️ Allgemeine Einstellungen", ldr_lbl: "LDR-Nachtmodus-Schwelle (%)",
+    ldr_sub: "Unter diesem Wert ist der Nachtmodus aktiv · Aktuell", delta_lbl: "Servo-Totzone (°)",
+    cap_lbl: "Batteriekapazität (mAh)", t_min2: "Mindestens 2 Punkte vor dem Speichern hinzufügen",
+    t_saved: "✅ Konfiguration gespeichert", t_save_err: "Speicherfehler",
+    t_servo_ok: "🎯 Servo-Test", t_servo_err: "Servo-Testfehler",
+    t_buzz_ok: "🔔 500 ms Piepton gesendet", t_buzz_err: "Buzzer-Testfehler",
+    t_sync: "🔄 Sync erzwungen", t_ldr: "☀️ LDR- + Batteriemessung angefordert (≤ 5,5 s)...", t_ldr_err: "LDR-Lesefehler",
+  },
+  es: {
+    source: "Origen", none_cfg: "Ningún indicador configurado", none_h2: "Ningún Jauge NRF configurado",
+    none_p: "Añade uno desde Ajustes → Dispositivos y servicios → + Añadir integración → Jauge NRF.",
+    status_none: "Sin indicador", status_pause: "En pausa", status_night: "Modo noche", status_ok: "Activo",
+    btn_sync: "🔄 Sincro", btn_pause: "⏸ Pausa", btn_enable: "▶ Activar", btn_save: "💾 Guardar todo",
+    btn_save_bottom: "💾 Guardar configuración", btn_sort: "↕ Ordenar", btn_add: "+ Añadir punto",
+    btn_test: "🎯 Probar", btn_ang: "🎯 Ángulo", btn_val: "🎯 Valor", btn_test_buzz: "Probar pitido",
+    btn_read_ldr: "☀️ Leer LDR", preview_lbl: "Vista previa en vivo",
+    state_life: "Estado y autonomía", src_val: "Valor origen", target_ang: "Ángulo objetivo",
+    bat: "Batería", volt: "Voltaje", life: "Autonomía", moves_24h: "Mov. 24h",
+    est_cons: "Consumo est.", method: "Método", table_h2: "Tabla de calibración Valor → Ángulo",
+    buzz_h2: "🔔 Alertas Buzzer (500 ms)",
+    buzz_low: "Umbral <b>bajo</b> (pita al bajar de)",
+    buzz_high: "Umbral <b>alto</b> (pita al superar)",
+    buzz_note: "Los pitidos se silencian en modo noche (LDR < umbral).",
+    gen_h2: "⚙️ Ajustes generales", ldr_lbl: "Umbral LDR modo noche (%)",
+    ldr_sub: "Por debajo de este valor se activa el modo noche · Actual", delta_lbl: "Zona muerta servo (°)",
+    cap_lbl: "Capacidad batería (mAh)", t_min2: "Añade al menos 2 puntos antes de guardar",
+    t_saved: "✅ Configuración guardada", t_save_err: "Error al guardar",
+    t_servo_ok: "🎯 Prueba servo", t_servo_err: "Error prueba servo",
+    t_buzz_ok: "🔔 Pitido de 500 ms enviado", t_buzz_err: "Error prueba buzzer",
+    t_sync: "🔄 Sincro forzada", t_ldr: "☀️ Lectura LDR + batería solicitada (≤ 5,5 s)...", t_ldr_err: "Error lectura LDR",
+  },
+  it: {
+    source: "Sorgente", none_cfg: "Nessun indicatore configurato", none_h2: "Nessun Jauge NRF configurato",
+    none_p: "Aggiungine uno da Impostazioni → Dispositivi e servizi → + Aggiungi integrazione → Jauge NRF.",
+    status_none: "Nessuno", status_pause: "In pausa", status_night: "Modalità notte", status_ok: "Attivo",
+    btn_sync: "🔄 Sincro", btn_pause: "⏸ Pausa", btn_enable: "▶ Attiva", btn_save: "💾 Salva tutto",
+    btn_save_bottom: "💾 Salva configurazione", btn_sort: "↕ Ordina", btn_add: "+ Aggiungi punto",
+    btn_test: "🎯 Testa", btn_ang: "🎯 Angolo", btn_val: "🎯 Valore", btn_test_buzz: "Testa bip",
+    btn_read_ldr: "☀️ Leggi LDR", preview_lbl: "Anteprima lancetta live",
+    state_life: "Stato e autonomia", src_val: "Valore sorgente", target_ang: "Angolo target",
+    bat: "Batteria", volt: "Tensione", life: "Autonomia", moves_24h: "Mov. 24h",
+    est_cons: "Consumo stim.", method: "Metodo", table_h2: "Tabella calibrazione Valore → Angolo",
+    buzz_h2: "🔔 Avvisi Buzzer (500 ms)",
+    buzz_low: "Soglia <b>bassa</b> (bip sotto questo valore)",
+    buzz_high: "Soglia <b>alta</b> (bip sopra questo valore)",
+    buzz_note: "I bip sono silenziati in modalità notte (LDR < soglia).",
+    gen_h2: "⚙️ Impostazioni generali", ldr_lbl: "Soglia LDR modalità notte (%)",
+    ldr_sub: "Sotto questo valore si attiva la modalità notte · Attuale", delta_lbl: "Zona morta servo (°)",
+    cap_lbl: "Capacità batteria (mAh)", t_min2: "Aggiungi almeno 2 punti prima di salvare",
+    t_saved: "✅ Configurazione salvata", t_save_err: "Errore di salvataggio",
+    t_servo_ok: "🎯 Test servo", t_servo_err: "Errore test servo",
+    t_buzz_ok: "🔔 Bip buzzer 500 ms inviato", t_buzz_err: "Errore test buzzer",
+    t_sync: "🔄 Sincro forzata", t_ldr: "☀️ Lettura LDR + batteria richiesta (≤ 5,5 s)...", t_ldr_err: "Errore lettura LDR",
+  },
+};
+
 class JaugeNrfPanel extends HTMLElement {
   constructor() {
     super();
@@ -6,10 +124,15 @@ class JaugeNrfPanel extends HTMLElement {
     this._gauges = [];
     this._selectedId = null;
     this._draft = null;
-    this._toast = "";
     this._toastTimer = null;
     this._pollTimer = null;
     this._previewAngle = null;
+  }
+
+  _t(key) {
+    const raw = (this._hass?.language || "en").slice(0, 2).toLowerCase();
+    const dict = I18N[raw] || I18N.en;
+    return dict[key] || I18N.en[key] || key;
   }
 
   set hass(hass) {
@@ -75,7 +198,6 @@ class JaugeNrfPanel extends HTMLElement {
   }
 
   _showToast(msg) {
-    this._toast = msg;
     const el = this.shadowRoot.getElementById("toast");
     if (el) {
       el.textContent = msg;
@@ -87,7 +209,7 @@ class JaugeNrfPanel extends HTMLElement {
 
   async _save() {
     if (!this._draft || this._draft.points.length < 2) {
-      this._showToast("Ajoute au moins 2 points avant d'enregistrer");
+      this._showToast(this._t("t_min2"));
       return;
     }
     const sorted = [...this._draft.points]
@@ -107,10 +229,10 @@ class JaugeNrfPanel extends HTMLElement {
         buzzer_high_enabled: !!this._draft.buzzer_high_enabled,
         buzzer_high_threshold: Number(this._draft.buzzer_high_threshold),
       });
-      this._showToast("✅ Configuration enregistrée");
+      this._showToast(this._t("t_saved"));
       setTimeout(() => this._load(false), 600);
     } catch (e) {
-      this._showToast("Erreur d'enregistrement : " + (e.message || e));
+      this._showToast(`${this._t("t_save_err")}: ${e.message || e}`);
     }
   }
 
@@ -121,9 +243,9 @@ class JaugeNrfPanel extends HTMLElement {
     this._updateNeedle(this._previewAngle);
     try {
       await this._hass.callWS({ type: "jauge_nrf/test_servo", entry_id: g.entry_id, angle: Number(angle) });
-      this._showToast(`🎯 Test servo → ${Math.round(angle)}°`);
+      this._showToast(`${this._t("t_servo_ok")} → ${Math.round(angle)}°`);
     } catch (_) {
-      this._showToast("Erreur test servo");
+      this._showToast(this._t("t_servo_err"));
     }
   }
 
@@ -132,9 +254,9 @@ class JaugeNrfPanel extends HTMLElement {
     if (!g) return;
     try {
       await this._hass.callWS({ type: "jauge_nrf/test_buzzer", entry_id: g.entry_id });
-      this._showToast("🔔 Bip buzzer 500 ms envoyé");
+      this._showToast(this._t("t_buzz_ok"));
     } catch (_) {
-      this._showToast("Erreur test buzzer");
+      this._showToast(this._t("t_buzz_err"));
     }
   }
 
@@ -142,7 +264,7 @@ class JaugeNrfPanel extends HTMLElement {
     const g = this._current();
     if (!g) return;
     await this._hass.callWS({ type: "jauge_nrf/force_sync", entry_id: g.entry_id });
-    this._showToast("🔄 Synchro forcée");
+    this._showToast(this._t("t_sync"));
     setTimeout(() => this._refreshLiveOnly(), 600);
   }
 
@@ -158,11 +280,11 @@ class JaugeNrfPanel extends HTMLElement {
     if (!g) return;
     try {
       await this._hass.callWS({ type: "jauge_nrf/refresh_sensors", entry_id: g.entry_id });
-      this._showToast("☀️ Lecture LDR + batterie demandée (≤ 5,5 s)...");
+      this._showToast(this._t("t_ldr"));
       setTimeout(() => this._refreshLiveOnly(), 3000);
       setTimeout(() => this._refreshLiveOnly(), 6500);
     } catch (_) {
-      this._showToast("Erreur lecture LDR");
+      this._showToast(this._t("t_ldr_err"));
     }
   }
 
@@ -187,7 +309,6 @@ class JaugeNrfPanel extends HTMLElement {
     const needle = this.shadowRoot.getElementById("svg-needle");
     const lbl = this.shadowRoot.getElementById("svg-angle-lbl");
     const clamped = Math.max(0, Math.min(180, Number(angle ?? 90)));
-    // 0° -> left (-90°), 90° -> up (0°), 180° -> right (+90°)
     const rot = clamped - 90;
     if (needle) needle.setAttribute("transform", `rotate(${rot} 128 164)`);
     if (lbl) lbl.textContent = `${Math.round(clamped)}°`;
@@ -217,20 +338,15 @@ class JaugeNrfPanel extends HTMLElement {
     const g = this._current();
     const d = this._draft;
     const statusDot = !g ? "bad" : !g.enabled ? "bad" : g.dark_paused ? "warn" : "ok";
-    const statusTxt = !g ? "Aucune jauge" : !g.enabled ? "En pause" : g.dark_paused ? "Mode nuit" : "Actif";
+    const statusTxt = !g ? this._t("status_none") : !g.enabled ? this._t("status_pause") : g.dark_paused ? this._t("status_night") : this._t("status_ok");
     const angle = this._previewAngle ?? g?.target_angle ?? 90;
 
     this.shadowRoot.innerHTML = `
 <style>
   :host {
-    display: block;
-    min-height: 100vh;
-    background: #0f1117;
-    color: #e8ecf3;
+    display: block; min-height: 100vh; background: #0f1117; color: #e8ecf3;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    padding: 12px;
-    box-sizing: border-box;
-    overflow-x: hidden;
+    padding: 12px; box-sizing: border-box; overflow-x: hidden;
   }
   * { box-sizing: border-box; }
   .wrap { max-width: 1080px; margin: 0 auto; width: 100%; overflow-x: hidden; }
@@ -323,14 +439,14 @@ class JaugeNrfPanel extends HTMLElement {
   <div class="topbar">
     <div class="title-block">
       <h1>🎛️ Jauges NRF</h1>
-      <div class="meta-line">${g ? `Source : <b>${g.source_entity}</b>` : "Aucune jauge configurée"}</div>
+      <div class="meta-line">${g ? `${this._t("source")} : <b>${g.source_entity}</b>` : this._t("none_cfg")}</div>
     </div>
     <div class="top-actions">
       <span class="pill"><span class="dot ${statusDot}"></span>${statusTxt}</span>
       ${g ? `
-        <button class="btn sm" id="btn-sync">🔄 Synchro</button>
-        <button class="btn sm" id="btn-toggle">${g.enabled ? "⏸ Pause" : "▶ Activer"}</button>
-        <button class="btn primary" id="btn-save">💾 Enregistrer tout</button>
+        <button class="btn sm" id="btn-sync">${this._t("btn_sync")}</button>
+        <button class="btn sm" id="btn-toggle">${g.enabled ? this._t("btn_pause") : this._t("btn_enable")}</button>
+        <button class="btn primary" id="btn-save">${this._t("btn_save")}</button>
       ` : ""}
     </div>
   </div>
@@ -343,8 +459,8 @@ class JaugeNrfPanel extends HTMLElement {
 
   ${!g || !d ? `
     <div class="card empty">
-      <h2>Aucune Jauge NRF configurée</h2>
-      <p>Ajoute-en une depuis <b>Paramètres → Appareils et services → + Ajouter une intégration → Jauge NRF</b>.</p>
+      <h2>${this._t("none_h2")}</h2>
+      <p>${this._t("none_p")}</p>
     </div>
   ` : `
     <div class="grid">
@@ -365,56 +481,56 @@ class JaugeNrfPanel extends HTMLElement {
           <path d="M 98 164 A 30 30 0 0 1 158 164 Z" fill="#2e3647" stroke="#475569" stroke-width="2"/>
         </svg>
         <div style="font-size:1.35rem;font-weight:700" id="svg-angle-lbl">${Math.round(angle)}°</div>
-        <div class="meta-line" style="margin-bottom:10px">Prévisualisation live de l'aiguille</div>
+        <div class="meta-line" style="margin-bottom:10px">${this._t("preview_lbl")}</div>
         <div style="width:100%;border-top:1px solid #252c3b;padding-top:10px;display:flex;flex-direction:column;gap:8px">
           <div style="display:flex;align-items:center;gap:8px">
             <input type="range" min="0" max="180" step="1" id="prev-ang-range" value="${Math.round(angle)}">
             <input type="number" min="0" max="180" step="1" id="prev-ang-num" value="${Math.round(angle)}" style="width:68px">
-            <button class="btn sm primary" id="btn-prev-send-ang">🎯 Angle</button>
+            <button class="btn sm primary" id="btn-prev-send-ang">${this._t("btn_ang")}</button>
           </div>
           <div style="display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap">
             <div style="display:flex;align-items:center;gap:8px;flex:1">
-              <input type="number" step="0.1" id="prev-val-num" value="${g.source_value ?? 0}" style="width:100px" aria-label="Valeur test">
+              <input type="number" step="0.1" id="prev-val-num" value="${g.source_value ?? 0}" style="width:100px">
               <span class="meta-line">→ <b id="prev-val-ang">${this._interpDraft(g.source_value ?? 0)}°</b></span>
             </div>
-            <button class="btn sm primary" id="btn-prev-send-val">🎯 Valeur</button>
+            <button class="btn sm primary" id="btn-prev-send-val">${this._t("btn_val")}</button>
           </div>
         </div>
       </div>
 
       <div class="card">
-        <h2>État & autonomie</h2>
+        <h2>${this._t("state_life")}</h2>
         <div class="stats">
-          <div class="stat"><div class="k">Valeur source</div><div class="v" id="stat-src">${g.source_value ?? "—"}</div></div>
-          <div class="stat"><div class="k">Angle cible</div><div class="v" id="stat-ang">${g.target_angle != null ? `${g.target_angle}°` : "—"}</div></div>
+          <div class="stat"><div class="k">${this._t("src_val")}</div><div class="v" id="stat-src">${g.source_value ?? "—"}</div></div>
+          <div class="stat"><div class="k">${this._t("target_ang")}</div><div class="v" id="stat-ang">${g.target_angle != null ? `${g.target_angle}°` : "—"}</div></div>
           <div class="stat"><div class="k">LDR</div><div class="v" id="stat-ldr">${g.ldr_value != null ? `${g.ldr_value} %` : "—"}</div></div>
-          <div class="stat"><div class="k">Batterie</div><div class="v" id="stat-bat">${g.battery_pct != null ? `${g.battery_pct} %` : "—"}</div></div>
-          <div class="stat"><div class="k">Tension</div><div class="v" id="stat-mv">${g.battery_mv != null ? `${g.battery_mv} mV` : "—"}</div></div>
-          <div class="stat"><div class="k">Autonomie</div><div class="v" id="stat-life">${g.est_days != null ? `${g.est_days} j` : "—"}</div></div>
+          <div class="stat"><div class="k">${this._t("bat")}</div><div class="v" id="stat-bat">${g.battery_pct != null ? `${g.battery_pct} %` : "—"}</div></div>
+          <div class="stat"><div class="k">${this._t("volt")}</div><div class="v" id="stat-mv">${g.battery_mv != null ? `${g.battery_mv} mV` : "—"}</div></div>
+          <div class="stat"><div class="k">${this._t("life")}</div><div class="v" id="stat-life">${g.est_days != null ? `${g.est_days} j` : "—"}</div></div>
         </div>
         <div class="meta-line" style="margin-top:10px">
-          Mouvements 24h : <b id="stat-moves">${g.moves_24h ?? 0}</b> ·
-          Conso estimée : <b>${((g.est_sleep_mah_day || 0) + (g.est_servo_mah_day || 0)).toFixed(2)} mAh/j</b> ·
-          Méthode : <b>${g.est_method}</b>
+          ${this._t("moves_24h")} : <b id="stat-moves">${g.moves_24h ?? 0}</b> ·
+          ${this._t("est_cons")} : <b>${((g.est_sleep_mah_day || 0) + (g.est_servo_mah_day || 0)).toFixed(2)} mAh/j</b> ·
+          ${this._t("method")} : <b>${g.est_method}</b>
         </div>
       </div>
     </div>
 
     <div class="card">
       <h2>
-        <span>Table de calibration Valeur → Angle</span>
+        <span>${this._t("table_h2")}</span>
         <span style="display:flex;gap:8px">
-          <button class="btn sm" id="btn-sort">↕ Trier</button>
-          <button class="btn ok sm" id="btn-add">+ Ajouter un point</button>
+          <button class="btn sm" id="btn-sort">${this._t("btn_sort")}</button>
+          <button class="btn ok sm" id="btn-add">${this._t("btn_add")}</button>
         </span>
       </h2>
       <div class="pt-list" id="points-body">
         ${d.points.map((p, i) => `
           <div class="pt-row">
             <div class="pt-top">
-              <input type="number" step="0.1" data-val="${i}" value="${p.value}" aria-label="Valeur">
+              <input type="number" step="0.1" data-val="${i}" value="${p.value}">
               <div class="pt-actions">
-                <button class="btn sm" data-test="${i}">🎯 Tester</button>
+                <button class="btn sm" data-test="${i}">${this._t("btn_test")}</button>
                 <button class="btn danger sm" data-del="${i}">✕</button>
               </div>
             </div>
@@ -430,51 +546,51 @@ class JaugeNrfPanel extends HTMLElement {
     <div class="grid">
       <div class="card">
         <h2>
-          <span>🔔 Alertes Buzzer (500 ms)</span>
-          <button class="btn sm" id="btn-test-buzz">Tester le bip</button>
+          <span>${this._t("buzz_h2")}</span>
+          <button class="btn sm" id="btn-test-buzz">${this._t("btn_test_buzz")}</button>
         </h2>
         <div class="row-field">
-          <label>Seuil <b>bas</b> (bip quand la valeur passe sous)</label>
+          <label>${this._t("buzz_low")}</label>
           <div style="display:flex;align-items:center;gap:10px">
             <input type="number" step="0.1" id="inp-buzz-low-val" value="${d.buzzer_low_threshold}">
             <label class="toggle"><input type="checkbox" id="inp-buzz-low-en" ${d.buzzer_low_enabled ? "checked" : ""}><span class="slider"></span></label>
           </div>
         </div>
         <div class="row-field">
-          <label>Seuil <b>haut</b> (bip quand la valeur dépasse)</label>
+          <label>${this._t("buzz_high")}</label>
           <div style="display:flex;align-items:center;gap:10px">
             <input type="number" step="0.1" id="inp-buzz-high-val" value="${d.buzzer_high_threshold}">
             <label class="toggle"><input type="checkbox" id="inp-buzz-high-en" ${d.buzzer_high_enabled ? "checked" : ""}><span class="slider"></span></label>
           </div>
         </div>
-        <div class="meta-line" style="margin-top:8px">Les bips sont automatiquement coupés en mode nuit (LDR &lt; seuil).</div>
+        <div class="meta-line" style="margin-top:8px">${this._t("buzz_note")}</div>
       </div>
 
       <div class="card">
-        <h2>⚙️ Paramètres généraux</h2>
+        <h2>${this._t("gen_h2")}</h2>
         <div class="row-field">
           <label>
-            Seuil LDR mode nuit (%)
-            <div class="meta-line">Sous ce seuil, le mode nuit s'active · Actuel : <b id="live-ldr-inline">${g.ldr_value != null ? `${g.ldr_value} %` : "—"}</b></div>
+            ${this._t("ldr_lbl")}
+            <div class="meta-line">${this._t("ldr_sub")} : <b id="live-ldr-inline">${g.ldr_value != null ? `${g.ldr_value} %` : "—"}</b></div>
           </label>
           <div class="row-ctrl">
-            <button class="btn sm" id="btn-refresh-ldr">☀️ Lire LDR</button>
+            <button class="btn sm" id="btn-refresh-ldr">${this._t("btn_read_ldr")}</button>
             <input type="number" min="0" max="100" step="1" id="inp-ldr" value="${d.ldr_threshold}">
           </div>
         </div>
         <div class="row-field">
-          <label>Seuil mort mouvement servo (°)</label>
+          <label>${this._t("delta_lbl")}</label>
           <input type="number" min="1" max="30" step="1" id="inp-delta" value="${d.min_delta}">
         </div>
         <div class="row-field">
-          <label>Capacité pile (mAh)</label>
+          <label>${this._t("cap_lbl")}</label>
           <input type="number" min="100" max="5000" step="50" id="inp-cap" value="${d.battery_capacity_mah}">
         </div>
       </div>
     </div>
 
     <div class="actions-bar">
-      <button class="btn primary" id="btn-save-bottom">💾 Enregistrer toute la configuration</button>
+      <button class="btn primary" id="btn-save-bottom">${this._t("btn_save_bottom")}</button>
     </div>
   `}
 </div>

@@ -35,7 +35,7 @@ async def _async_ensure_panel(hass: HomeAssistant) -> None:
                 "_panel_custom": {
                     "name": PANEL_COMPONENT_NAME,
                     "embed_iframe": False,
-                    "module_url": f"{STATIC_URL_BASE}/jauge-nrf-panel.js?v=1.2.3",
+                    "module_url": f"{STATIC_URL_BASE}/jauge-nrf-panel.js?v=1.3.1",
                 }
             },
             require_admin=False,

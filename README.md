@@ -25,7 +25,10 @@ Intégration personnalisée **Home Assistant** pour piloter des jauges analogiqu
 3. Aller dans **Paramètres → Appareils et services → + Ajouter une intégration → Jauge NRF**.
 
 ### HACS (dépôt personnalisé)
-Ajouter `https://github.com/maximeblanchard/ha-jauge-nrf` comme dépôt personnalisé de type **Intégration**.
+
+[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=maximeblanchard&repository=ha-jauge-nrf&category=integration)
+
+Ou manuellement : ajouter `https://github.com/maximeblanchard/ha-jauge-nrf` comme dépôt personnalisé de type **Intégration**.
 
 ## Entités créées
 

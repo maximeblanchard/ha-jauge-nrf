@@ -33,6 +33,7 @@ def async_register_websocket(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_test_buzzer)
     websocket_api.async_register_command(hass, ws_force_sync)
     websocket_api.async_register_command(hass, ws_set_enabled)
+    websocket_api.async_register_command(hass, ws_refresh_sensors)
     hass.data[DOMAIN]["ws_registered"] = True
 
 
@@ -156,4 +157,20 @@ async def ws_set_enabled(hass: HomeAssistant, connection, msg) -> None:
         connection.send_error(msg["id"], "not_found", "Jauge introuvable")
         return
     await mgr.async_set_enabled(msg["enabled"])
+    connection.send_result(msg["id"], {"ok": True})
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "jauge_nrf/refresh_sensors",
+        vol.Required("entry_id"): str,
+    }
+)
+@websocket_api.async_response
+async def ws_refresh_sensors(hass: HomeAssistant, connection, msg) -> None:
+    mgr = _get_manager(hass, msg["entry_id"])
+    if not mgr:
+        connection.send_error(msg["id"], "not_found", "Jauge introuvable")
+        return
+    await mgr.async_refresh_device_sensors()
     connection.send_result(msg["id"], {"ok": True})

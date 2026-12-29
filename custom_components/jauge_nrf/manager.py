@@ -103,6 +103,8 @@ def resolve_device_entities(hass: HomeAssistant, device_id: str) -> dict[str, st
             found["voltage"] = eid
         elif entry.domain == "switch" and eid.endswith("_buzzer"):
             found["buzzer"] = eid
+        elif entry.domain == "select" and eid.endswith("_refresh"):
+            found["refresh"] = eid
     return found
 
 
@@ -135,6 +137,7 @@ class JaugeNrfManager:
         self.battery_entity: str = ""
         self.voltage_entity: str = ""
         self.buzzer_entity: str = ""
+        self.refresh_entity: str = ""
 
         # Edge-detection state for buzzer thresholds
         self._prev_low_active: bool = False
@@ -235,6 +238,7 @@ class JaugeNrfManager:
         self.battery_entity = discovered.get("battery", "")
         self.voltage_entity = discovered.get("voltage", "")
         self.buzzer_entity = discovered.get("buzzer", "")
+        self.refresh_entity = discovered.get("refresh", "")
 
         # Seed edge-detection state without beeping on startup
         self._read_inputs()
@@ -439,6 +443,17 @@ class JaugeNrfManager:
             "switch",
             "turn_on",
             {"entity_id": self.buzzer_entity},
+            blocking=False,
+        )
+
+    async def async_refresh_device_sensors(self) -> None:
+        """Trigger fresh on-device ADC measurement (LDR + battery) via Z2M refresh entity."""
+        if not self.refresh_entity:
+            return
+        await self.hass.services.async_call(
+            "select",
+            "select_option",
+            {"entity_id": self.refresh_entity, "option": "refresh"},
             blocking=False,
         )
 

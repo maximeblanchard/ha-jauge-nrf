@@ -150,6 +150,19 @@ class JaugeNrfPanel extends HTMLElement {
     await this._load(true);
   }
 
+  async _refreshLdrLive() {
+    const g = this._current();
+    if (!g) return;
+    try {
+      await this._hass.callWS({ type: "jauge_nrf/refresh_sensors", entry_id: g.entry_id });
+      this._showToast("☀️ Lecture LDR + batterie demandée (≤ 5,5 s)...");
+      setTimeout(() => this._refreshLiveOnly(), 3000);
+      setTimeout(() => this._refreshLiveOnly(), 6500);
+    } catch (_) {
+      this._showToast("Erreur lecture LDR");
+    }
+  }
+
   _updateNeedle(angle) {
     const needle = this.shadowRoot.getElementById("svg-needle");
     const lbl = this.shadowRoot.getElementById("svg-angle-lbl");
@@ -170,6 +183,7 @@ class JaugeNrfPanel extends HTMLElement {
     set("stat-src", g.source_value ?? "—");
     set("stat-ang", g.target_angle != null ? `${g.target_angle}°` : "—");
     set("stat-ldr", g.ldr_value != null ? `${g.ldr_value} %` : "—");
+    set("live-ldr-inline", g.ldr_value != null ? `${g.ldr_value} %` : "—");
     set("stat-bat", g.battery_pct != null ? `${g.battery_pct} %` : "—");
     set("stat-mv", g.battery_mv != null ? `${g.battery_mv} mV` : "—");
     set("stat-life", g.est_days != null ? `${g.est_days} j` : "—");
@@ -194,11 +208,12 @@ class JaugeNrfPanel extends HTMLElement {
     background: #0f1117;
     color: #e8ecf3;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    padding: 16px;
+    padding: 12px;
     box-sizing: border-box;
+    overflow-x: hidden;
   }
   * { box-sizing: border-box; }
-  .wrap { max-width: 1080px; margin: 0 auto; }
+  .wrap { max-width: 1080px; margin: 0 auto; width: 100%; overflow-x: hidden; }
   .topbar {
     display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
     background: #181c25; border: 1px solid #2e3647; border-radius: 16px; padding: 14px 18px; margin-bottom: 14px;
@@ -220,15 +235,15 @@ class JaugeNrfPanel extends HTMLElement {
     padding: 8px 14px; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 0.9rem;
   }
   .tab.active { background: #1e2a42; color: #fff; border-color: #3b82f6; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; margin-bottom: 14px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-bottom: 14px; }
   .card {
-    background: #181c25; border: 1px solid #2e3647; border-radius: 16px; padding: 16px; margin-bottom: 14px;
+    background: #181c25; border: 1px solid #2e3647; border-radius: 16px; padding: 14px; margin-bottom: 14px; max-width: 100%; overflow: hidden;
   }
-  .card h2 { margin: 0 0 12px 0; font-size: 1rem; color: #fff; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  .stat { background: #212735; border: 1px solid #2e3647; border-radius: 10px; padding: 10px; }
-  .stat .k { font-size: 0.72rem; color: #93a0b8; text-transform: uppercase; letter-spacing: 0.03em; }
-  .stat .v { font-size: 1.15rem; font-weight: 700; margin-top: 2px; }
+  .card h2 { margin: 0 0 12px 0; font-size: 1rem; color: #fff; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+  .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .stat { background: #212735; border: 1px solid #2e3647; border-radius: 10px; padding: 10px 8px; min-width: 0; }
+  .stat .k { font-size: 0.7rem; color: #93a0b8; text-transform: uppercase; letter-spacing: 0.03em; }
+  .stat .v { font-size: 1.05rem; font-weight: 700; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; }
   .btn {
     background: #212735; color: #e8ecf3; border: 1px solid #2e3647; border-radius: 10px;
     padding: 8px 13px; cursor: pointer; font-weight: 600; font-size: 0.85rem; transition: 0.15s;
@@ -239,19 +254,30 @@ class JaugeNrfPanel extends HTMLElement {
   .btn.ok { background: #166534; border-color: #22c55e; color: #fff; }
   .btn.danger { background: #3f1d24; border-color: #7f1d1d; color: #fca5a5; padding: 6px 10px; }
   .btn.sm { padding: 6px 10px; font-size: 0.8rem; }
-  .row-field { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid #252c3b; }
+  .row-field { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 0; border-bottom: 1px solid #252c3b; }
   .row-field:last-child { border-bottom: none; }
-  .row-field label { font-size: 0.88rem; color: #d1d9e6; }
+  .row-field label { font-size: 0.88rem; color: #d1d9e6; flex: 1 1 140px; }
+  .row-ctrl { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   input[type="number"] {
     background: #0f1117; color: #fff; border: 1px solid #2e3647; border-radius: 8px;
-    padding: 6px 9px; font-size: 0.9rem; width: 105px; text-align: right;
+    padding: 6px 9px; font-size: 0.9rem; width: 96px; text-align: right; max-width: 100%;
   }
-  input[type="range"] { flex: 1; accent-color: #3b82f6; cursor: pointer; }
-  table { width: 100%; border-collapse: collapse; }
-  th { text-align: left; font-size: 0.75rem; color: #93a0b8; text-transform: uppercase; padding: 6px 6px 10px; border-bottom: 1px solid #2e3647; }
-  td { padding: 8px 6px; border-bottom: 1px solid #252c3b; vertical-align: middle; }
-  .angle-cell { display: flex; align-items: center; gap: 10px; min-width: 210px; }
+  input[type="range"] { flex: 1; min-width: 120px; accent-color: #3b82f6; cursor: pointer; }
+  .pt-list { display: flex; flex-direction: column; gap: 8px; }
+  .pt-row {
+    display: grid; grid-template-columns: 110px 1fr auto; gap: 10px; align-items: center;
+    background: #212735; border: 1px solid #2e3647; border-radius: 12px; padding: 10px;
+  }
+  .pt-top { display: contents; }
+  .pt-angle { display: flex; align-items: center; gap: 10px; width: 100%; min-width: 0; }
+  .pt-actions { display: flex; gap: 6px; justify-content: flex-end; }
   .angle-val { min-width: 40px; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+  @media (max-width: 640px) {
+    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .pt-row { grid-template-columns: 1fr; gap: 8px; }
+    .pt-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .pt-angle { width: 100%; }
+  }
   .toggle { position: relative; display: inline-block; width: 42px; height: 24px; }
   .toggle input { opacity: 0; width: 0; height: 0; }
   .slider {
@@ -348,28 +374,23 @@ class JaugeNrfPanel extends HTMLElement {
           <button class="btn ok sm" id="btn-add">+ Ajouter un point</button>
         </span>
       </h2>
-      <table>
-        <thead>
-          <tr><th>Valeur capteur</th><th>Angle du servo (0–180°)</th><th style="text-align:right">Actions</th></tr>
-        </thead>
-        <tbody id="points-body">
-          ${d.points.map((p, i) => `
-            <tr>
-              <td><input type="number" step="0.1" data-val="${i}" value="${p.value}"></td>
-              <td>
-                <div class="angle-cell">
-                  <input type="range" min="0" max="180" step="1" data-ang="${i}" value="${p.angle}">
-                  <span class="angle-val" id="ang-lbl-${i}">${Math.round(p.angle)}°</span>
-                </div>
-              </td>
-              <td style="text-align:right;white-space:nowrap">
+      <div class="pt-list" id="points-body">
+        ${d.points.map((p, i) => `
+          <div class="pt-row">
+            <div class="pt-top">
+              <input type="number" step="0.1" data-val="${i}" value="${p.value}" aria-label="Valeur">
+              <div class="pt-actions">
                 <button class="btn sm" data-test="${i}">🎯 Tester</button>
                 <button class="btn danger sm" data-del="${i}">✕</button>
-              </td>
-            </tr>
-          `).join("")}
-        </tbody>
-      </table>
+              </div>
+            </div>
+            <div class="pt-angle">
+              <input type="range" min="0" max="180" step="1" data-ang="${i}" value="${p.angle}">
+              <span class="angle-val" id="ang-lbl-${i}">${Math.round(p.angle)}°</span>
+            </div>
+          </div>
+        `).join("")}
+      </div>
     </div>
 
     <div class="grid">
@@ -398,8 +419,14 @@ class JaugeNrfPanel extends HTMLElement {
       <div class="card">
         <h2>⚙️ Paramètres généraux</h2>
         <div class="row-field">
-          <label>Seuil LDR mode nuit (%)</label>
-          <input type="number" min="0" max="100" step="1" id="inp-ldr" value="${d.ldr_threshold}">
+          <label>
+            Seuil LDR mode nuit (%)
+            <div class="meta-line">Actuel : <b id="live-ldr-inline">${g.ldr_value != null ? `${g.ldr_value} %` : "—"}</b></div>
+          </label>
+          <div class="row-ctrl">
+            <button class="btn sm" id="btn-refresh-ldr">☀️ Lire LDR</button>
+            <input type="number" min="0" max="100" step="1" id="inp-ldr" value="${d.ldr_threshold}">
+          </div>
         </div>
         <div class="row-field">
           <label>Seuil mort mouvement servo (°)</label>
@@ -444,6 +471,7 @@ class JaugeNrfPanel extends HTMLElement {
     on("btn-sync", "click", () => this._forceSync());
     on("btn-toggle", "click", () => this._toggleEnabled());
     on("btn-test-buzz", "click", () => this._testBuzzer());
+    on("btn-refresh-ldr", "click", () => this._refreshLdrLive());
 
     on("btn-add", "click", () => {
       const last = this._draft.points[this._draft.points.length - 1];

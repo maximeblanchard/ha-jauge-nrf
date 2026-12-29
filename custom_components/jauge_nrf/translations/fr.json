@@ -16,6 +16,9 @@
     },
     "error": {
       "no_servo_entity": "Cet appareil ne contient pas d'entité servo_position."
+    },
+    "create_entry": {
+      "default": "Jauge créée ! Ouvre maintenant le panneau latéral « Jauges NRF » (/jauges-nrf) pour calibrer la table valeur → angle en live et régler les seuils buzzer."
     }
   },
   "options": {
@@ -35,6 +38,9 @@
     },
     "error": {
       "no_servo_entity": "Cet appareil ne contient pas d'entité servo_position."
+    },
+    "create_entry": {
+      "default": "Jauge créée ! Ouvre maintenant le panneau latéral « Jauges NRF » (/jauges-nrf) pour calibrer la table valeur → angle en live et régler les seuils buzzer."
     }
   }
 }

@@ -31,7 +31,10 @@ class JaugeNrfPanel extends HTMLElement {
       const res = await this._hass.callWS({ type: "jauge_nrf/list" });
       this._gauges = res.gauges || [];
       if (!this._selectedId && this._gauges.length > 0) {
-        this._selectedId = this._gauges[0].entry_id;
+        const params = new URLSearchParams(window.location.search);
+        const wanted = params.get("entry");
+        const match = wanted && this._gauges.find((x) => x.entry_id === wanted);
+        this._selectedId = match ? match.entry_id : this._gauges[0].entry_id;
       }
       const g = this._current();
       if (g && !keepDraft) {

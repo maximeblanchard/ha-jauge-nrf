@@ -1,10 +1,7 @@
 """Night/dark pause binary sensor for Jauge NRF."""
 from __future__ import annotations
 
-from homeassistant.components.binary_sensor import (
-    BinarySensorDeviceClass,
-    BinarySensorEntity,
-)
+from homeassistant.components.binary_sensor import BinarySensorEntity
 from homeassistant.core import callback
 
 from .const import DOMAIN
@@ -19,7 +16,6 @@ async def async_setup_entry(hass, entry, async_add_entities):
 class JaugeNrfDarkModeSensor(BinarySensorEntity):
     _attr_has_entity_name = True
     _attr_name = "Mode nuit (en pause)"
-    _attr_device_class = BinarySensorDeviceClass.PROBLEM
     _attr_icon = "mdi:weather-night"
 
     def __init__(self, entry_id: str, manager: JaugeNrfManager) -> None:
@@ -30,7 +26,7 @@ class JaugeNrfDarkModeSensor(BinarySensorEntity):
             "name": manager.name,
             "manufacturer": "Melchioland",
             "model": "Jauge NRF",
-            "configuration_url": f"homeassistant://navigate/jauges-nrf?entry={entry_id}",
+            "configuration_url": f"/jauges-nrf?entry={entry_id}",
         }
         self._unsub = None
 

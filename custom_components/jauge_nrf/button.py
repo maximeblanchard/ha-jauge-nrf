@@ -25,7 +25,7 @@ class JaugeNrfSyncButton(ButtonEntity):
             "name": manager.name,
             "manufacturer": "Melchioland",
             "model": "Jauge NRF",
-            "configuration_url": f"homeassistant://navigate/jauges-nrf?entry={entry_id}",
+            "configuration_url": f"/jauges-nrf?entry={entry_id}",
         }
 
     async def async_press(self):

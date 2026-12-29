@@ -1,7 +1,7 @@
 {
   "domain": "jauge_nrf",
   "name": "Jauge NRF",
-  "version": "1.2.3",
+  "version": "1.2.4",
   "config_flow": true,
   "documentation": "https://github.com/maximeblanchard/ha-jauge-nrf",
   "issue_tracker": "https://github.com/maximeblanchard/ha-jauge-nrf/issues",

@@ -5,14 +5,14 @@ from homeassistant.components.sensor import SensorEntity, SensorStateClass
 from homeassistant.core import callback
 
 from .const import DOMAIN
-from .manager import JaugeNrfManager
+from .manager import JaugeNrfManager, build_device_info
 
 
 async def async_setup_entry(hass, entry, async_add_entities):
     manager: JaugeNrfManager = hass.data[DOMAIN][entry.entry_id]
     async_add_entities([
-        JaugeNrfTargetAngleSensor(entry.entry_id, manager),
-        JaugeNrfBatteryLifeSensor(entry.entry_id, manager),
+        JaugeNrfTargetAngleSensor(hass, entry.entry_id, manager),
+        JaugeNrfBatteryLifeSensor(hass, entry.entry_id, manager),
     ])
 
 
@@ -22,15 +22,10 @@ class JaugeNrfTargetAngleSensor(SensorEntity):
     _attr_native_unit_of_measurement = "°"
     _attr_icon = "mdi:gauge"
 
-    def __init__(self, entry_id: str, manager: JaugeNrfManager) -> None:
+    def __init__(self, hass, entry_id: str, manager: JaugeNrfManager) -> None:
         self._manager = manager
         self._attr_unique_id = f"{entry_id}_target_angle"
-        self._attr_device_info = {
-            "identifiers": {(DOMAIN, entry_id)},
-            "name": manager.name,
-            "manufacturer": "Melchioland",
-            "model": "Jauge NRF",
-        }
+        self._attr_device_info = build_device_info(hass, entry_id, manager.name)
         self._unsub = None
 
     @property
@@ -70,15 +65,10 @@ class JaugeNrfBatteryLifeSensor(SensorEntity):
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_icon = "mdi:battery-clock"
 
-    def __init__(self, entry_id: str, manager: JaugeNrfManager) -> None:
+    def __init__(self, hass, entry_id: str, manager: JaugeNrfManager) -> None:
         self._manager = manager
         self._attr_unique_id = f"{entry_id}_battery_life"
-        self._attr_device_info = {
-            "identifiers": {(DOMAIN, entry_id)},
-            "name": manager.name,
-            "manufacturer": "Melchioland",
-            "model": "Jauge NRF",
-        }
+        self._attr_device_info = build_device_info(hass, entry_id, manager.name)
         self._unsub = None
 
     @property

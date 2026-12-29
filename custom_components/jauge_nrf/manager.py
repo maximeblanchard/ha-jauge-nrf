@@ -10,6 +10,7 @@ from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.event import async_track_state_change_event
+from homeassistant.helpers.network import NoURLAvailableError, get_url
 from homeassistant.helpers.storage import Store
 
 from .const import (
@@ -114,6 +115,22 @@ def estimate_move_duration_s(delta_deg: int) -> float:
     stiction_s = 0.22 if delta_deg < 10 else 0.0
     hold_ms = min(1200, max(400, 400 + delta_deg * 8))
     return boost_s + stiction_s + (hold_ms / 1000.0)
+
+
+def build_device_info(hass: HomeAssistant, entry_id: str, name: str) -> dict[str, Any]:
+    """Build shared DeviceInfo with safe absolute configuration_url pointing to the gauge tab."""
+    info: dict[str, Any] = {
+        "identifiers": {(DOMAIN, entry_id)},
+        "name": name,
+        "manufacturer": "Melchioland",
+        "model": "Jauge NRF",
+    }
+    try:
+        base_url = get_url(hass, prefer_external=True)
+        info["configuration_url"] = f"{base_url}/jauges-nrf?entry={entry_id}"
+    except NoURLAvailableError:
+        pass
+    return info
 
 
 class JaugeNrfManager:

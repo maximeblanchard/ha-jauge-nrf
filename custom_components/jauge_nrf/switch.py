@@ -5,12 +5,12 @@ from homeassistant.components.switch import SwitchEntity
 from homeassistant.core import callback
 
 from .const import DOMAIN
-from .manager import JaugeNrfManager
+from .manager import JaugeNrfManager, build_device_info
 
 
 async def async_setup_entry(hass, entry, async_add_entities):
     manager: JaugeNrfManager = hass.data[DOMAIN][entry.entry_id]
-    async_add_entities([JaugeNrfEnableSwitch(entry.entry_id, manager)])
+    async_add_entities([JaugeNrfEnableSwitch(hass, entry.entry_id, manager)])
 
 
 class JaugeNrfEnableSwitch(SwitchEntity):
@@ -18,15 +18,10 @@ class JaugeNrfEnableSwitch(SwitchEntity):
     _attr_name = "Suivi actif"
     _attr_icon = "mdi:play-pause"
 
-    def __init__(self, entry_id: str, manager: JaugeNrfManager) -> None:
+    def __init__(self, hass, entry_id: str, manager: JaugeNrfManager) -> None:
         self._manager = manager
         self._attr_unique_id = f"{entry_id}_enabled"
-        self._attr_device_info = {
-            "identifiers": {(DOMAIN, entry_id)},
-            "name": manager.name,
-            "manufacturer": "Melchioland",
-            "model": "Jauge NRF",
-        }
+        self._attr_device_info = build_device_info(hass, entry_id, manager.name)
         self._unsub = None
 
     @property

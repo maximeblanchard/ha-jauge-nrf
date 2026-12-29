@@ -30,7 +30,6 @@ class JaugeNrfTargetAngleSensor(SensorEntity):
             "name": manager.name,
             "manufacturer": "Melchioland",
             "model": "Jauge NRF",
-            "configuration_url": f"/jauges-nrf?entry={entry_id}",
         }
         self._unsub = None
 
@@ -79,7 +78,6 @@ class JaugeNrfBatteryLifeSensor(SensorEntity):
             "name": manager.name,
             "manufacturer": "Melchioland",
             "model": "Jauge NRF",
-            "configuration_url": f"/jauges-nrf?entry={entry_id}",
         }
         self._unsub = None
 

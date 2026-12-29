@@ -1,0 +1,46 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Configurar un Jauge NRF",
+        "description": "Selecciona el sensor de origen a seguir y luego el dispositivo Jauge NRF directamente. La tabla valor → ángulo y los umbrales del buzzer se configuran en el panel lateral «Jauges NRF».",
+        "data": {
+          "name": "Nombre del indicador",
+          "source_entity": "Sensor de origen",
+          "device_id": "Dispositivo Jauge NRF",
+          "ldr_threshold": "Umbral LDR modo noche — por debajo de este %, modo noche activo (%)",
+          "min_delta": "Zona muerta del servo (°)",
+          "battery_capacity_mah": "Capacidad de la batería (mAh)"
+        }
+      }
+    },
+    "error": {
+      "no_servo_entity": "Este dispositivo no contiene una entidad servo_position."
+    },
+    "create_entry": {
+      "default": "¡Indicador creado! Abre el panel lateral «Jauges NRF» (/jauges-nrf) para calibrar la tabla valor → ángulo en vivo y configurar los umbrales del buzzer."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Editar Jauge NRF",
+        "description": "La tabla valor → ángulo y los umbrales del buzzer se configuran en el panel lateral «Jauges NRF».",
+        "data": {
+          "name": "Nombre del indicador",
+          "source_entity": "Sensor de origen",
+          "device_id": "Dispositivo Jauge NRF",
+          "ldr_threshold": "Umbral LDR modo noche — por debajo de este %, modo noche activo (%)",
+          "min_delta": "Zona muerta del servo (°)",
+          "battery_capacity_mah": "Capacidad de la batería (mAh)"
+        }
+      }
+    },
+    "error": {
+      "no_servo_entity": "Este dispositivo no contiene una entidad servo_position."
+    },
+    "create_entry": {
+      "default": "¡Indicador actualizado! Abre el panel lateral «Jauges NRF» (/jauges-nrf) para ajustar la tabla y el buzzer."
+    }
+  }
+}

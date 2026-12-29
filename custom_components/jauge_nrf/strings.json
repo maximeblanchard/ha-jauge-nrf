@@ -2,45 +2,45 @@
   "config": {
     "step": {
       "user": {
-        "title": "Configurer une Jauge NRF",
-        "description": "Choisis le capteur source à suivre puis sélectionne directement l'appareil Jauge NRF. La table valeur → angle et les seuils buzzer se règlent ensuite dans le panneau latéral « Jauges NRF ».",
+        "title": "Configure a Jauge NRF",
+        "description": "Select the source sensor to track, then pick the Jauge NRF device directly. The value → angle table and buzzer thresholds are configured in the \"Jauges NRF\" sidebar panel.",
         "data": {
-          "name": "Nom de la jauge",
-          "source_entity": "Capteur source à suivre",
-          "device_id": "Appareil Jauge NRF",
-          "ldr_threshold": "Seuil LDR mode nuit — sous ce %, mode nuit actif (%)",
-          "min_delta": "Seuil mort mouvement servo (°)",
-          "battery_capacity_mah": "Capacité pile (mAh)"
+          "name": "Gauge name",
+          "source_entity": "Source sensor to track",
+          "device_id": "Jauge NRF device",
+          "ldr_threshold": "LDR night mode threshold — below this %, night mode is active (%)",
+          "min_delta": "Servo dead-band (°)",
+          "battery_capacity_mah": "Battery capacity (mAh)"
         }
       }
     },
     "error": {
-      "no_servo_entity": "Cet appareil ne contient pas d'entité servo_position."
+      "no_servo_entity": "This device does not contain a servo_position entity."
     },
     "create_entry": {
-      "default": "Jauge créée ! Ouvre maintenant le panneau latéral « Jauges NRF » (/jauges-nrf) pour calibrer la table valeur → angle en live et régler les seuils buzzer."
+      "default": "Gauge created! Open the \"Jauges NRF\" sidebar panel (/jauges-nrf) to calibrate the value → angle table live and configure buzzer thresholds."
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Modifier la Jauge NRF",
-        "description": "La table valeur → angle et les seuils buzzer se règlent dans le panneau latéral « Jauges NRF ».",
+        "title": "Edit Jauge NRF",
+        "description": "The value → angle table and buzzer thresholds are configured in the \"Jauges NRF\" sidebar panel.",
         "data": {
-          "name": "Nom de la jauge",
-          "source_entity": "Capteur source à suivre",
-          "device_id": "Appareil Jauge NRF",
-          "ldr_threshold": "Seuil LDR mode nuit — sous ce %, mode nuit actif (%)",
-          "min_delta": "Seuil mort mouvement servo (°)",
-          "battery_capacity_mah": "Capacité pile (mAh)"
+          "name": "Gauge name",
+          "source_entity": "Source sensor to track",
+          "device_id": "Jauge NRF device",
+          "ldr_threshold": "LDR night mode threshold — below this %, night mode is active (%)",
+          "min_delta": "Servo dead-band (°)",
+          "battery_capacity_mah": "Battery capacity (mAh)"
         }
       }
     },
     "error": {
-      "no_servo_entity": "Cet appareil ne contient pas d'entité servo_position."
+      "no_servo_entity": "This device does not contain a servo_position entity."
     },
     "create_entry": {
-      "default": "Jauge créée ! Ouvre maintenant le panneau latéral « Jauges NRF » (/jauges-nrf) pour calibrer la table valeur → angle en live et régler les seuils buzzer."
+      "default": "Gauge updated! Open the \"Jauges NRF\" sidebar panel (/jauges-nrf) to calibrate the value → angle table live and configure buzzer thresholds."
     }
   }
 }

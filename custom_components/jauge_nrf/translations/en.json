@@ -1,0 +1,46 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Configure a Jauge NRF",
+        "description": "Select the source sensor to track, then pick the Jauge NRF device directly. The value → angle table and buzzer thresholds are configured in the \"Jauges NRF\" sidebar panel.",
+        "data": {
+          "name": "Gauge name",
+          "source_entity": "Source sensor to track",
+          "device_id": "Jauge NRF device",
+          "ldr_threshold": "LDR night mode threshold — below this %, night mode is active (%)",
+          "min_delta": "Servo dead-band (°)",
+          "battery_capacity_mah": "Battery capacity (mAh)"
+        }
+      }
+    },
+    "error": {
+      "no_servo_entity": "This device does not contain a servo_position entity."
+    },
+    "create_entry": {
+      "default": "Gauge created! Open the \"Jauges NRF\" sidebar panel (/jauges-nrf) to calibrate the value → angle table live and configure buzzer thresholds."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Edit Jauge NRF",
+        "description": "The value → angle table and buzzer thresholds are configured in the \"Jauges NRF\" sidebar panel.",
+        "data": {
+          "name": "Gauge name",
+          "source_entity": "Source sensor to track",
+          "device_id": "Jauge NRF device",
+          "ldr_threshold": "LDR night mode threshold — below this %, night mode is active (%)",
+          "min_delta": "Servo dead-band (°)",
+          "battery_capacity_mah": "Battery capacity (mAh)"
+        }
+      }
+    },
+    "error": {
+      "no_servo_entity": "This device does not contain a servo_position entity."
+    },
+    "create_entry": {
+      "default": "Gauge updated! Open the \"Jauges NRF\" sidebar panel (/jauges-nrf) to calibrate the value → angle table live and configure buzzer thresholds."
+    }
+  }
+}

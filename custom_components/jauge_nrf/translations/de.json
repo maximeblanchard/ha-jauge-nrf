@@ -1,0 +1,46 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Jauge NRF konfigurieren",
+        "description": "Wähle den zu verfolgenden Quellsensor und dann direkt das Jauge-NRF-Gerät. Die Wert → Winkel-Tabelle und die Buzzer-Schwellenwerte werden im Seitenpanel „Jauges NRF“ eingestellt.",
+        "data": {
+          "name": "Name der Anzeige",
+          "source_entity": "Quellsensor",
+          "device_id": "Jauge-NRF-Gerät",
+          "ldr_threshold": "LDR-Nachtmodus-Schwelle — unter diesem % ist der Nachtmodus aktiv (%)",
+          "min_delta": "Servo-Totzone (°)",
+          "battery_capacity_mah": "Batteriekapazität (mAh)"
+        }
+      }
+    },
+    "error": {
+      "no_servo_entity": "Dieses Gerät enthält keine servo_position-Entität."
+    },
+    "create_entry": {
+      "default": "Anzeige erstellt! Öffne das Seitenpanel „Jauges NRF“ (/jauges-nrf), um die Wert → Winkel-Tabelle live zu kalibrieren und die Buzzer-Schwellenwerte einzustellen."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Jauge NRF bearbeiten",
+        "description": "Die Wert → Winkel-Tabelle und die Buzzer-Schwellenwerte werden im Seitenpanel „Jauges NRF“ eingestellt.",
+        "data": {
+          "name": "Name der Anzeige",
+          "source_entity": "Quellsensor",
+          "device_id": "Jauge-NRF-Gerät",
+          "ldr_threshold": "LDR-Nachtmodus-Schwelle — unter diesem % ist der Nachtmodus aktiv (%)",
+          "min_delta": "Servo-Totzone (°)",
+          "battery_capacity_mah": "Batteriekapazität (mAh)"
+        }
+      }
+    },
+    "error": {
+      "no_servo_entity": "Dieses Gerät enthält keine servo_position-Entität."
+    },
+    "create_entry": {
+      "default": "Anzeige aktualisiert! Öffne das Seitenpanel „Jauges NRF“ (/jauges-nrf), um die Tabelle und die Buzzer-Schwellenwerte zu ändern."
+    }
+  }
+}

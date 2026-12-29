@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Configurer une Jauge NRF",
-        "description": "Choisis le capteur source à suivre puis sélectionne directement l'appareil Jauge NRF (servo, LDR et batterie sont détectés automatiquement). L'étape suivante permet de calibrer la table valeur → angle en live.",
+        "description": "Choisis le capteur source à suivre puis sélectionne directement l'appareil Jauge NRF. La table valeur → angle et les seuils buzzer se règlent ensuite dans le panneau latéral « Jauges NRF ».",
         "data": {
           "name": "Nom de la jauge",
           "source_entity": "Capteur source à suivre",
@@ -12,19 +12,9 @@
           "min_delta": "Seuil mort mouvement servo (°)",
           "battery_capacity_mah": "Capacité pile (mAh)"
         }
-      },
-      "mapping": {
-        "title": "Table valeur → angle (calibration live)",
-        "description": "Points actuels :\n{table_preview}\n\nAjuste le curseur d'angle pour tester directement l'aiguille en live, puis ajoute ou modifie chaque point avant d'enregistrer.",
-        "data": {
-          "point_value": "Valeur du capteur",
-          "point_angle": "Angle du servo (°)",
-          "action": "Action"
-        }
       }
     },
     "error": {
-      "invalid_table": "Indique au moins 2 points avant d'enregistrer.",
       "no_servo_entity": "Cet appareil ne contient pas d'entité servo_position."
     }
   },
@@ -32,6 +22,7 @@
     "step": {
       "init": {
         "title": "Modifier la Jauge NRF",
+        "description": "La table valeur → angle et les seuils buzzer se règlent dans le panneau latéral « Jauges NRF ».",
         "data": {
           "name": "Nom de la jauge",
           "source_entity": "Capteur source à suivre",
@@ -40,19 +31,9 @@
           "min_delta": "Seuil mort mouvement servo (°)",
           "battery_capacity_mah": "Capacité pile (mAh)"
         }
-      },
-      "mapping": {
-        "title": "Table valeur → angle (calibration live)",
-        "description": "Points actuels :\n{table_preview}\n\nAjuste le curseur d'angle pour tester directement l'aiguille en live, puis ajoute ou modifie chaque point avant d'enregistrer.",
-        "data": {
-          "point_value": "Valeur du capteur",
-          "point_angle": "Angle du servo (°)",
-          "action": "Action"
-        }
       }
     },
     "error": {
-      "invalid_table": "Indique au moins 2 points avant d'enregistrer.",
       "no_servo_entity": "Cet appareil ne contient pas d'entité servo_position."
     }
   }

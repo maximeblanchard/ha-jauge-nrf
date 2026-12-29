@@ -1,4 +1,4 @@
-"""Config flow for Jauge NRF (device-based auto-discovery)."""
+"""Config flow for Jauge NRF with interactive live-test mapping editor."""
 from __future__ import annotations
 
 import voluptuous as vol
@@ -12,20 +12,33 @@ from .const import (
     CONF_LDR_THRESHOLD,
     CONF_MIN_DELTA,
     CONF_NAME,
-    CONF_SERVO_CURRENT_MA,
-    CONF_SLEEP_CURRENT_UA,
     CONF_SOURCE_ENTITY,
     CONF_TABLE,
     DEFAULT_BATTERY_CAPACITY_MAH,
     DEFAULT_LDR_THRESHOLD,
     DEFAULT_MIN_DELTA,
     DEFAULT_NAME,
-    DEFAULT_SERVO_CURRENT_MA,
-    DEFAULT_SLEEP_CURRENT_UA,
     DEFAULT_TABLE,
     DOMAIN,
 )
 from .manager import parse_table, resolve_device_entities
+
+
+def _format_table(pts: list[tuple[float, float]]) -> str:
+    return ", ".join(
+        f"{int(x) if x.is_integer() else x}:{int(y) if y.is_integer() else y}"
+        for x, y in sorted(pts, key=lambda p: p[0])
+    )
+
+
+def _format_table_md(pts: list[tuple[float, float]]) -> str:
+    if not pts:
+        return "_(aucun point défini)_"
+    rows = [
+        f"- **`{int(x) if x.is_integer() else x}`** → **`{int(y) if y.is_integer() else y}°`**"
+        for x, y in sorted(pts, key=lambda p: p[0])
+    ]
+    return "\n".join(rows)
 
 
 def _get_jauge_device_options(hass: HomeAssistant) -> list[selector.SelectOptionDict]:
@@ -48,7 +61,7 @@ def _get_jauge_device_options(hass: HomeAssistant) -> list[selector.SelectOption
     return options
 
 
-def _build_schema(hass: HomeAssistant, defaults: dict) -> vol.Schema:
+def _build_main_schema(hass: HomeAssistant, defaults: dict) -> vol.Schema:
     device_options = _get_jauge_device_options(hass)
     if device_options:
         device_field = selector.SelectSelector(
@@ -58,7 +71,6 @@ def _build_schema(hass: HomeAssistant, defaults: dict) -> vol.Schema:
             )
         )
     else:
-        # Fallback if no matching device exists yet
         device_field = selector.DeviceSelector(
             selector.DeviceSelectorConfig(manufacturer="Melchioland")
         )
@@ -87,46 +99,122 @@ def _build_schema(hass: HomeAssistant, defaults: dict) -> vol.Schema:
                 selector.NumberSelectorConfig(min=1, max=30, step=1, mode="box", unit_of_measurement="°")
             ),
             vol.Required(
-                CONF_TABLE, default=defaults.get(CONF_TABLE, DEFAULT_TABLE)
-            ): str,
-            vol.Required(
                 CONF_BATTERY_CAPACITY_MAH,
                 default=defaults.get(CONF_BATTERY_CAPACITY_MAH, DEFAULT_BATTERY_CAPACITY_MAH),
             ): selector.NumberSelector(
                 selector.NumberSelectorConfig(min=100, max=5000, step=50, mode="box", unit_of_measurement="mAh")
             ),
-            vol.Required(
-                CONF_SLEEP_CURRENT_UA,
-                default=defaults.get(CONF_SLEEP_CURRENT_UA, DEFAULT_SLEEP_CURRENT_UA),
-            ): selector.NumberSelector(
-                selector.NumberSelectorConfig(min=1, max=1000, step=1, mode="box", unit_of_measurement="µA")
+        }
+    )
+
+
+def _build_mapping_schema(default_val: float = 0, default_angle: int = 90) -> vol.Schema:
+    return vol.Schema(
+        {
+            vol.Optional("point_value", default=default_val): selector.NumberSelector(
+                selector.NumberSelectorConfig(step=0.1, mode="box")
             ),
-            vol.Required(
-                CONF_SERVO_CURRENT_MA,
-                default=defaults.get(CONF_SERVO_CURRENT_MA, DEFAULT_SERVO_CURRENT_MA),
-            ): selector.NumberSelector(
-                selector.NumberSelectorConfig(min=20, max=1000, step=10, mode="box", unit_of_measurement="mA")
+            vol.Optional("point_angle", default=default_angle): selector.NumberSelector(
+                selector.NumberSelectorConfig(min=0, max=180, step=1, mode="slider", unit_of_measurement="°")
+            ),
+            vol.Required("action", default="test"): selector.SelectSelector(
+                selector.SelectSelectorConfig(
+                    options=[
+                        selector.SelectOptionDict(value="test", label="🎯 Tester l'angle en live sur le servo"),
+                        selector.SelectOptionDict(value="add", label="➕ Ajouter / modifier ce point"),
+                        selector.SelectOptionDict(value="delete", label="🗑️ Supprimer le point (par valeur)"),
+                        selector.SelectOptionDict(value="save", label="✅ Enregistrer et terminer"),
+                    ],
+                    mode=selector.SelectSelectorMode.LIST,
+                )
             ),
         }
     )
 
 
+async def _handle_mapping_action(
+    hass: HomeAssistant,
+    device_id: str,
+    points: list[tuple[float, float]],
+    user_input: dict,
+) -> tuple[bool, str | None]:
+    """Process one interactive mapping step. Returns (done, error_key)."""
+    action = user_input.get("action", "test")
+    val = float(user_input.get("point_value", 0))
+    angle = float(user_input.get("point_angle", 90))
+
+    if action == "test":
+        discovered = resolve_device_entities(hass, device_id)
+        servo_eid = discovered.get("servo")
+        if not servo_eid:
+            return False, "no_servo_entity"
+        await hass.services.async_call(
+            "number",
+            "set_value",
+            {"entity_id": servo_eid, "value": int(round(angle))},
+            blocking=False,
+        )
+        return False, None
+
+    if action == "add":
+        points[:] = [(x, y) for x, y in points if x != val]
+        points.append((val, angle))
+        points.sort(key=lambda p: p[0])
+        return False, None
+
+    if action == "delete":
+        points[:] = [(x, y) for x, y in points if x != val]
+        return False, None
+
+    if action == "save":
+        if len(points) < 2:
+            return False, "invalid_table"
+        return True, None
+
+    return False, None
+
+
 class JaugeNrfConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     VERSION = 1
+
+    def __init__(self) -> None:
+        self._data: dict = {}
+        self._points: list[tuple[float, float]] = parse_table(DEFAULT_TABLE)
 
     async def async_step_user(self, user_input=None):
         errors = {}
         if user_input is not None:
-            if len(parse_table(user_input.get(CONF_TABLE, ""))) < 2:
-                errors[CONF_TABLE] = "invalid_table"
-            elif "servo" not in resolve_device_entities(self.hass, user_input.get(CONF_DEVICE_ID, "")):
+            if "servo" not in resolve_device_entities(self.hass, user_input.get(CONF_DEVICE_ID, "")):
                 errors[CONF_DEVICE_ID] = "no_servo_entity"
             else:
-                return self.async_create_entry(
-                    title=user_input[CONF_NAME], data=user_input
-                )
+                self._data = dict(user_input)
+                self._points = parse_table(DEFAULT_TABLE)
+                return await self.async_step_mapping()
         return self.async_show_form(
-            step_id="user", data_schema=_build_schema(self.hass, user_input or {}), errors=errors
+            step_id="user", data_schema=_build_main_schema(self.hass, user_input or {}), errors=errors
+        )
+
+    async def async_step_mapping(self, user_input=None):
+        errors = {}
+        last_val = 0.0
+        last_angle = 90
+        if user_input is not None:
+            last_val = float(user_input.get("point_value", 0))
+            last_angle = int(round(float(user_input.get("point_angle", 90))))
+            done, err = await _handle_mapping_action(
+                self.hass, self._data[CONF_DEVICE_ID], self._points, user_input
+            )
+            if err:
+                errors["base"] = err
+            elif done:
+                self._data[CONF_TABLE] = _format_table(self._points)
+                return self.async_create_entry(title=self._data[CONF_NAME], data=self._data)
+
+        return self.async_show_form(
+            step_id="mapping",
+            data_schema=_build_mapping_schema(last_val, last_angle),
+            description_placeholders={"table_preview": _format_table_md(self._points)},
+            errors=errors,
         )
 
     @staticmethod
@@ -138,18 +226,41 @@ class JaugeNrfConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 class JaugeNrfOptionsFlow(config_entries.OptionsFlow):
     def __init__(self, config_entry) -> None:
         self._entry = config_entry
+        current = {**config_entry.data, **config_entry.options}
+        self._data: dict = dict(current)
+        self._points: list[tuple[float, float]] = parse_table(current.get(CONF_TABLE, DEFAULT_TABLE))
 
     async def async_step_init(self, user_input=None):
         errors = {}
         if user_input is not None:
-            if len(parse_table(user_input.get(CONF_TABLE, ""))) < 2:
-                errors[CONF_TABLE] = "invalid_table"
-            elif "servo" not in resolve_device_entities(self.hass, user_input.get(CONF_DEVICE_ID, "")):
+            if "servo" not in resolve_device_entities(self.hass, user_input.get(CONF_DEVICE_ID, "")):
                 errors[CONF_DEVICE_ID] = "no_servo_entity"
             else:
-                return self.async_create_entry(title="", data=user_input)
-
-        current = {**self._entry.data, **self._entry.options}
+                self._data.update(user_input)
+                return await self.async_step_mapping()
         return self.async_show_form(
-            step_id="init", data_schema=_build_schema(self.hass, current), errors=errors
+            step_id="init", data_schema=_build_main_schema(self.hass, self._data), errors=errors
+        )
+
+    async def async_step_mapping(self, user_input=None):
+        errors = {}
+        last_val = 0.0
+        last_angle = 90
+        if user_input is not None:
+            last_val = float(user_input.get("point_value", 0))
+            last_angle = int(round(float(user_input.get("point_angle", 90))))
+            done, err = await _handle_mapping_action(
+                self.hass, self._data[CONF_DEVICE_ID], self._points, user_input
+            )
+            if err:
+                errors["base"] = err
+            elif done:
+                self._data[CONF_TABLE] = _format_table(self._points)
+                return self.async_create_entry(title="", data=self._data)
+
+        return self.async_show_form(
+            step_id="mapping",
+            data_schema=_build_mapping_schema(last_val, last_angle),
+            description_placeholders={"table_preview": _format_table_md(self._points)},
+            errors=errors,
         )

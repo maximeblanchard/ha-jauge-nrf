@@ -163,6 +163,23 @@ class JaugeNrfPanel extends HTMLElement {
     }
   }
 
+  _interpDraft(val) {
+    const pts = [...(this._draft?.points || [])]
+      .map((p) => ({ value: Number(p.value), angle: Number(p.angle) }))
+      .sort((a, b) => a.value - b.value);
+    if (!pts.length) return 90;
+    if (val <= pts[0].value) return Math.round(Math.max(0, Math.min(180, pts[0].angle)));
+    if (val >= pts[pts.length - 1].value) return Math.round(Math.max(0, Math.min(180, pts[pts.length - 1].angle)));
+    for (let i = 0; i < pts.length - 1; i++) {
+      const a = pts[i], b = pts[i + 1];
+      if (val >= a.value && val <= b.value) {
+        const ang = b.value === a.value ? b.angle : a.angle + ((val - a.value) * (b.angle - a.angle)) / (b.value - a.value);
+        return Math.round(Math.max(0, Math.min(180, ang)));
+      }
+    }
+    return 90;
+  }
+
   _updateNeedle(angle) {
     const needle = this.shadowRoot.getElementById("svg-needle");
     const lbl = this.shadowRoot.getElementById("svg-angle-lbl");
@@ -345,7 +362,21 @@ class JaugeNrfPanel extends HTMLElement {
           <path d="M 98 164 A 30 30 0 0 1 158 164 Z" fill="#2e3647" stroke="#475569" stroke-width="2"/>
         </svg>
         <div style="font-size:1.35rem;font-weight:700" id="svg-angle-lbl">${Math.round(angle)}°</div>
-        <div class="meta-line">Prévisualisation live de l'aiguille</div>
+        <div class="meta-line" style="margin-bottom:10px">Prévisualisation live de l'aiguille</div>
+        <div style="width:100%;border-top:1px solid #252c3b;padding-top:10px;display:flex;flex-direction:column;gap:8px">
+          <div style="display:flex;align-items:center;gap:8px">
+            <input type="range" min="0" max="180" step="1" id="prev-ang-range" value="${Math.round(angle)}">
+            <input type="number" min="0" max="180" step="1" id="prev-ang-num" value="${Math.round(angle)}" style="width:68px">
+            <button class="btn sm primary" id="btn-prev-send-ang">🎯 Angle</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap">
+            <div style="display:flex;align-items:center;gap:8px;flex:1">
+              <input type="number" step="0.1" id="prev-val-num" value="${g.source_value ?? 0}" style="width:100px" aria-label="Valeur test">
+              <span class="meta-line">→ <b id="prev-val-ang">${this._interpDraft(g.source_value ?? 0)}°</b></span>
+            </div>
+            <button class="btn sm primary" id="btn-prev-send-val">🎯 Valeur</button>
+          </div>
+        </div>
       </div>
 
       <div class="card">
@@ -472,6 +503,37 @@ class JaugeNrfPanel extends HTMLElement {
     on("btn-toggle", "click", () => this._toggleEnabled());
     on("btn-test-buzz", "click", () => this._testBuzzer());
     on("btn-refresh-ldr", "click", () => this._refreshLdrLive());
+
+    on("prev-ang-range", "input", (e) => {
+      const v = Number(e.target.value);
+      const num = r.getElementById("prev-ang-num");
+      if (num) num.value = Math.round(v);
+      this._previewAngle = v;
+      this._updateNeedle(v);
+    });
+    on("prev-ang-num", "input", (e) => {
+      const v = Math.max(0, Math.min(180, Number(e.target.value)));
+      const rng = r.getElementById("prev-ang-range");
+      if (rng) rng.value = Math.round(v);
+      this._previewAngle = v;
+      this._updateNeedle(v);
+    });
+    on("btn-prev-send-ang", "click", () => {
+      const num = r.getElementById("prev-ang-num");
+      this._testServo(num ? Number(num.value) : 90);
+    });
+    on("prev-val-num", "input", (e) => {
+      const ang = this._interpDraft(Number(e.target.value));
+      const lbl = r.getElementById("prev-val-ang");
+      if (lbl) lbl.textContent = `${ang}°`;
+      this._previewAngle = ang;
+      this._updateNeedle(ang);
+    });
+    on("btn-prev-send-val", "click", () => {
+      const inp = r.getElementById("prev-val-num");
+      const ang = this._interpDraft(inp ? Number(inp.value) : 0);
+      this._testServo(ang);
+    });
 
     on("btn-add", "click", () => {
       const last = this._draft.points[this._draft.points.length - 1];

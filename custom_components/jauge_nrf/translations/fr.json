@@ -8,7 +8,7 @@
           "name": "Nom de la jauge",
           "source_entity": "Capteur source à suivre",
           "device_id": "Appareil Jauge NRF",
-          "ldr_threshold": "Seuil LDR mode nuit (%)",
+          "ldr_threshold": "Seuil LDR mode nuit — sous ce %, mode nuit actif (%)",
           "min_delta": "Seuil mort mouvement servo (°)",
           "battery_capacity_mah": "Capacité pile (mAh)"
         }
@@ -30,7 +30,7 @@
           "name": "Nom de la jauge",
           "source_entity": "Capteur source à suivre",
           "device_id": "Appareil Jauge NRF",
-          "ldr_threshold": "Seuil LDR mode nuit (%)",
+          "ldr_threshold": "Seuil LDR mode nuit — sous ce %, mode nuit actif (%)",
           "min_delta": "Seuil mort mouvement servo (°)",
           "battery_capacity_mah": "Capacité pile (mAh)"
         }

@@ -455,7 +455,7 @@ class JaugeNrfPanel extends HTMLElement {
         <div class="row-field">
           <label>
             Seuil LDR mode nuit (%)
-            <div class="meta-line">Actuel : <b id="live-ldr-inline">${g.ldr_value != null ? `${g.ldr_value} %` : "—"}</b></div>
+            <div class="meta-line">Sous ce seuil, le mode nuit s'active · Actuel : <b id="live-ldr-inline">${g.ldr_value != null ? `${g.ldr_value} %` : "—"}</b></div>
           </label>
           <div class="row-ctrl">
             <button class="btn sm" id="btn-refresh-ldr">☀️ Lire LDR</button>

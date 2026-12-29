@@ -3,8 +3,8 @@ from __future__ import annotations
 
 import voluptuous as vol
 from homeassistant import config_entries
-from homeassistant.core import callback
-from homeassistant.helpers import selector
+from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers import device_registry as dr, selector
 
 from .const import (
     CONF_BATTERY_CAPACITY_MAH,
@@ -28,7 +28,41 @@ from .const import (
 from .manager import parse_table, resolve_device_entities
 
 
-def _build_schema(defaults: dict) -> vol.Schema:
+def _get_jauge_device_options(hass: HomeAssistant) -> list[selector.SelectOptionDict]:
+    """Return only Jauge NRF devices (model_id == Jauge_NRF_v1 or having a servo entity)."""
+    dev_reg = dr.async_get(hass)
+    options: list[selector.SelectOptionDict] = []
+    for dev in dev_reg.devices.values():
+        if dev.manufacturer != "Melchioland":
+            continue
+        is_jauge = (
+            getattr(dev, "model_id", None) == "Jauge_NRF_v1"
+            or (dev.model and "Jauge_NRF" in dev.model)
+            or "servo" in resolve_device_entities(hass, dev.id)
+        )
+        if not is_jauge:
+            continue
+        label = dev.name_by_user or dev.name or dev.id
+        options.append(selector.SelectOptionDict(value=dev.id, label=label))
+    options.sort(key=lambda o: o["label"].lower())
+    return options
+
+
+def _build_schema(hass: HomeAssistant, defaults: dict) -> vol.Schema:
+    device_options = _get_jauge_device_options(hass)
+    if device_options:
+        device_field = selector.SelectSelector(
+            selector.SelectSelectorConfig(
+                options=device_options,
+                mode=selector.SelectSelectorMode.DROPDOWN,
+            )
+        )
+    else:
+        # Fallback if no matching device exists yet
+        device_field = selector.DeviceSelector(
+            selector.DeviceSelectorConfig(manufacturer="Melchioland")
+        )
+
     return vol.Schema(
         {
             vol.Required(CONF_NAME, default=defaults.get(CONF_NAME, DEFAULT_NAME)): str,
@@ -39,9 +73,7 @@ def _build_schema(defaults: dict) -> vol.Schema:
             ),
             vol.Required(
                 CONF_DEVICE_ID, default=defaults.get(CONF_DEVICE_ID, "")
-            ): selector.DeviceSelector(
-                selector.DeviceSelectorConfig(manufacturer="Melchioland")
-            ),
+            ): device_field,
             vol.Required(
                 CONF_LDR_THRESHOLD,
                 default=defaults.get(CONF_LDR_THRESHOLD, DEFAULT_LDR_THRESHOLD),
@@ -94,7 +126,7 @@ class JaugeNrfConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     title=user_input[CONF_NAME], data=user_input
                 )
         return self.async_show_form(
-            step_id="user", data_schema=_build_schema(user_input or {}), errors=errors
+            step_id="user", data_schema=_build_schema(self.hass, user_input or {}), errors=errors
         )
 
     @staticmethod
@@ -119,5 +151,5 @@ class JaugeNrfOptionsFlow(config_entries.OptionsFlow):
 
         current = {**self._entry.data, **self._entry.options}
         return self.async_show_form(
-            step_id="init", data_schema=_build_schema(current), errors=errors
+            step_id="init", data_schema=_build_schema(self.hass, current), errors=errors
         )

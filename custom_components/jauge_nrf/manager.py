@@ -1,4 +1,4 @@
-"""Table interpolation, device auto-discovery, sync logic & battery life estimator for Jauge NRF."""
+"""Table interpolation, device auto-discovery, buzzer threshold alerts & battery life estimator."""
 from __future__ import annotations
 
 import logging
@@ -8,12 +8,16 @@ from typing import Any
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import Event, HomeAssistant, callback
-from homeassistant.helpers import device_registry as dr, entity_registry as er
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.helpers.storage import Store
 
 from .const import (
     CONF_BATTERY_CAPACITY_MAH,
+    CONF_BUZZER_HIGH_ENABLED,
+    CONF_BUZZER_HIGH_THRESHOLD,
+    CONF_BUZZER_LOW_ENABLED,
+    CONF_BUZZER_LOW_THRESHOLD,
     CONF_DEVICE_ID,
     CONF_LDR_THRESHOLD,
     CONF_MIN_DELTA,
@@ -23,6 +27,10 @@ from .const import (
     CONF_SOURCE_ENTITY,
     CONF_TABLE,
     DEFAULT_BATTERY_CAPACITY_MAH,
+    DEFAULT_BUZZER_HIGH_ENABLED,
+    DEFAULT_BUZZER_HIGH_THRESHOLD,
+    DEFAULT_BUZZER_LOW_ENABLED,
+    DEFAULT_BUZZER_LOW_THRESHOLD,
     DEFAULT_LDR_THRESHOLD,
     DEFAULT_MIN_DELTA,
     DEFAULT_SERVO_CURRENT_MA,
@@ -49,6 +57,13 @@ def parse_table(raw: str) -> list[tuple[float, float]]:
             continue
     pts.sort(key=lambda p: p[0])
     return pts
+
+
+def format_table(pts: list[tuple[float, float]]) -> str:
+    return ", ".join(
+        f"{int(x) if float(x).is_integer() else x}:{int(y) if float(y).is_integer() else y}"
+        for x, y in sorted(pts, key=lambda p: p[0])
+    )
 
 
 def interpolate(value: float, pts: list[tuple[float, float]]) -> int:
@@ -100,7 +115,7 @@ def estimate_move_duration_s(delta_deg: int) -> float:
 
 
 class JaugeNrfManager:
-    """Tracks source sensor & Jauge NRF device, handles night pause and battery life projection."""
+    """Tracks source sensor & Jauge NRF device, handles night pause, buzzer thresholds and battery projection."""
 
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
         self.hass = hass
@@ -119,12 +134,17 @@ class JaugeNrfManager:
         self.ldr_entity: str = ""
         self.battery_entity: str = ""
         self.voltage_entity: str = ""
+        self.buzzer_entity: str = ""
+
+        # Edge-detection state for buzzer thresholds
+        self._prev_low_active: bool = False
+        self._prev_high_active: bool = False
 
         # Persistent telemetry for battery life projection
         self._store: Store = Store(hass, STORAGE_VERSION, f"{DOMAIN}.{entry.entry_id}")
-        self._move_events: list[tuple[float, float]] = []  # (timestamp, duration_s)
+        self._move_events: list[tuple[float, float]] = []
         self._move_total: int = 0
-        self._bat_history: list[tuple[float, float]] = []  # (timestamp, battery_pct)
+        self._bat_history: list[tuple[float, float]] = []
 
         # Computed projection
         self.est_days: float | None = None
@@ -175,6 +195,22 @@ class JaugeNrfManager:
         return float(self._cfg(CONF_SERVO_CURRENT_MA, DEFAULT_SERVO_CURRENT_MA))
 
     @property
+    def buzzer_low_enabled(self) -> bool:
+        return bool(self._cfg(CONF_BUZZER_LOW_ENABLED, DEFAULT_BUZZER_LOW_ENABLED))
+
+    @property
+    def buzzer_low_threshold(self) -> float:
+        return float(self._cfg(CONF_BUZZER_LOW_THRESHOLD, DEFAULT_BUZZER_LOW_THRESHOLD))
+
+    @property
+    def buzzer_high_enabled(self) -> bool:
+        return bool(self._cfg(CONF_BUZZER_HIGH_ENABLED, DEFAULT_BUZZER_HIGH_ENABLED))
+
+    @property
+    def buzzer_high_threshold(self) -> float:
+        return float(self._cfg(CONF_BUZZER_HIGH_THRESHOLD, DEFAULT_BUZZER_HIGH_THRESHOLD))
+
+    @property
     def table(self) -> list[tuple[float, float]]:
         return parse_table(self._cfg(CONF_TABLE, DEFAULT_TABLE))
 
@@ -187,25 +223,24 @@ class JaugeNrfManager:
             cb()
 
     async def async_start(self) -> None:
-        # Load persistent movement & battery history
         data = await self._store.async_load()
         if isinstance(data, dict):
             self._move_events = [(float(t), float(d)) for t, d in data.get("moves", [])]
             self._move_total = int(data.get("move_total", len(self._move_events)))
             self._bat_history = [(float(t), float(p)) for t, p in data.get("bat_history", [])]
 
-        # Auto-discover child entities from the selected device
         discovered = resolve_device_entities(self.hass, self.device_id)
         self.servo_entity = discovered.get("servo", "")
         self.ldr_entity = discovered.get("ldr", "")
         self.battery_entity = discovered.get("battery", "")
         self.voltage_entity = discovered.get("voltage", "")
+        self.buzzer_entity = discovered.get("buzzer", "")
 
-        _LOGGER.info(
-            "[%s] Auto-discovered device %s -> servo=%s ldr=%s bat=%s volt=%s",
-            self.name, self.device_id, self.servo_entity, self.ldr_entity,
-            self.battery_entity, self.voltage_entity,
-        )
+        # Seed edge-detection state without beeping on startup
+        self._read_inputs()
+        if self.source_value is not None:
+            self._prev_low_active = self.source_value < self.buzzer_low_threshold
+            self._prev_high_active = self.source_value > self.buzzer_high_threshold
 
         watched = [
             e for e in (self.source_entity, self.ldr_entity, self.battery_entity, self.voltage_entity) if e
@@ -224,7 +259,6 @@ class JaugeNrfManager:
 
     async def _async_save_stats(self) -> None:
         now = time.time()
-        # Keep 7 days of moves & 30 days of battery history
         self._move_events = [(t, d) for t, d in self._move_events if now - t < 7 * 86400]
         self._bat_history = [(t, p) for t, p in self._bat_history if now - t < 30 * 86400]
         await self._store.async_save({
@@ -245,7 +279,28 @@ class JaugeNrfManager:
         woke_from_dark = was_dark and not now_dark and entity_id == self.ldr_entity
         if entity_id == self.battery_entity and self.battery_pct is not None:
             self._record_battery(self.battery_pct)
+        if entity_id == self.source_entity:
+            await self._async_check_buzzer_thresholds()
         await self._async_evaluate(force_send=False, woke_from_dark=woke_from_dark)
+
+    async def _async_check_buzzer_thresholds(self) -> None:
+        if self.source_value is None:
+            return
+        low_now = self.source_value < self.buzzer_low_threshold
+        high_now = self.source_value > self.buzzer_high_threshold
+
+        crossed_low = self.buzzer_low_enabled and low_now and not self._prev_low_active
+        crossed_high = self.buzzer_high_enabled and high_now and not self._prev_high_active
+
+        self._prev_low_active = low_now
+        self._prev_high_active = high_now
+
+        if (crossed_low or crossed_high) and self.enabled and not self.dark_paused and self.buzzer_entity:
+            _LOGGER.info(
+                "[%s] Buzzer threshold crossed (val=%s, low=%s, high=%s)",
+                self.name, self.source_value, crossed_low, crossed_high,
+            )
+            await self.async_test_buzzer()
 
     def _read_float(self, entity_id: str) -> float | None:
         if not entity_id:
@@ -266,7 +321,6 @@ class JaugeNrfManager:
 
     def _record_battery(self, pct: float) -> None:
         now = time.time()
-        # Throttle to at most one point every 15 min unless value dropped
         if self._bat_history:
             last_t, last_p = self._bat_history[-1]
             if now - last_t < 900 and pct == last_p:
@@ -282,14 +336,10 @@ class JaugeNrfManager:
         now = time.time()
         recent_24h = [(t, d) for t, d in self._move_events if now - t <= 86400]
         self.moves_24h = len(recent_24h)
-
-        # Sleep consumption (mAh/day)
         self.est_sleep_mah_day = (self.sleep_current_ua / 1000.0) * 24.0
 
-        # Servo consumption (mAh/day) from observed movement durations
         if recent_24h:
             total_s = sum(d for _, d in recent_24h)
-            # If history spans less than 24h, extrapolate gently using at least 1h window
             span_s = max(3600.0, min(86400.0, now - recent_24h[0][0]))
             servo_s_per_day = total_s * (86400.0 / span_s)
             self.est_servo_mah_day = self.servo_current_ma * (servo_s_per_day / 3600.0)
@@ -301,7 +351,6 @@ class JaugeNrfManager:
         remaining_mah = self.battery_capacity_mah * (max(0.0, min(100.0, pct)) / 100.0)
         phys_days = (remaining_mah / total_mah_day) if total_mah_day > 0 else None
 
-        # Historical discharge rate from battery % history (needs >= 24h & >= 3% drop)
         hist_days = None
         self.hist_pct_per_day = None
         if len(self._bat_history) >= 2:
@@ -367,9 +416,31 @@ class JaugeNrfManager:
             blocking=False,
         )
         self.last_sent_angle = angle
-        # Save periodically (every 5 moves) to limit SD/SSD wear
         if self._move_total % 5 == 0:
             await self._async_save_stats()
+
+    async def async_test_servo(self, angle: int) -> None:
+        if not self.servo_entity:
+            return
+        angle = max(0, min(180, int(round(angle))))
+        await self.hass.services.async_call(
+            "number",
+            "set_value",
+            {"entity_id": self.servo_entity, "value": angle},
+            blocking=False,
+        )
+        self.last_sent_angle = angle
+        self._notify()
+
+    async def async_test_buzzer(self) -> None:
+        if not self.buzzer_entity:
+            return
+        await self.hass.services.async_call(
+            "switch",
+            "turn_on",
+            {"entity_id": self.buzzer_entity},
+            blocking=False,
+        )
 
     async def async_set_enabled(self, enabled: bool) -> None:
         self.enabled = enabled
@@ -377,3 +448,37 @@ class JaugeNrfManager:
 
     async def async_force_sync(self) -> None:
         await self._async_evaluate(force_send=True, woke_from_dark=False)
+
+    async def async_save_options(self, updates: dict[str, Any]) -> None:
+        merged = {**self.entry.data, **self.entry.options, **updates}
+        self.hass.config_entries.async_update_entry(self.entry, options=merged)
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "entry_id": self.entry.entry_id,
+            "name": self.name,
+            "enabled": self.enabled,
+            "dark_paused": self.dark_paused,
+            "source_entity": self.source_entity,
+            "source_value": self.source_value,
+            "target_angle": self.target_angle,
+            "last_sent_angle": self.last_sent_angle,
+            "ldr_value": self.ldr_value,
+            "ldr_threshold": self.ldr_threshold,
+            "min_delta": self.min_delta,
+            "battery_pct": self.battery_pct,
+            "battery_mv": self.battery_mv,
+            "battery_capacity_mah": self.battery_capacity_mah,
+            "est_days": self.est_days,
+            "est_method": self.est_method,
+            "moves_24h": self.moves_24h,
+            "est_sleep_mah_day": round(self.est_sleep_mah_day, 2),
+            "est_servo_mah_day": round(self.est_servo_mah_day, 2),
+            "hist_pct_per_day": self.hist_pct_per_day,
+            "buzzer_entity": self.buzzer_entity,
+            "buzzer_low_enabled": self.buzzer_low_enabled,
+            "buzzer_low_threshold": self.buzzer_low_threshold,
+            "buzzer_high_enabled": self.buzzer_high_enabled,
+            "buzzer_high_threshold": self.buzzer_high_threshold,
+            "points": [{"value": x, "angle": y} for x, y in self.table],
+        }

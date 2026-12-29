@@ -1,12 +1,13 @@
 {
   "domain": "jauge_nrf",
   "name": "Jauge NRF",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "config_flow": true,
   "documentation": "https://github.com/maximeblanchard/ha-jauge-nrf",
   "issue_tracker": "https://github.com/maximeblanchard/ha-jauge-nrf/issues",
   "codeowners": ["@maxime"],
   "requirements": [],
+  "dependencies": ["http", "frontend", "websocket_api"],
   "iot_class": "calculated",
   "integration_type": "service"
 }

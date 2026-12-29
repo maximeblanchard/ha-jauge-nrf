@@ -12,6 +12,11 @@ CONF_BATTERY_CAPACITY_MAH = "battery_capacity_mah"
 CONF_SLEEP_CURRENT_UA = "sleep_current_ua"
 CONF_SERVO_CURRENT_MA = "servo_current_ma"
 
+CONF_BUZZER_LOW_ENABLED = "buzzer_low_enabled"
+CONF_BUZZER_LOW_THRESHOLD = "buzzer_low_threshold"
+CONF_BUZZER_HIGH_ENABLED = "buzzer_high_enabled"
+CONF_BUZZER_HIGH_THRESHOLD = "buzzer_high_threshold"
+
 DEFAULT_NAME = "Jauge NRF"
 DEFAULT_LDR_THRESHOLD = 30.0
 DEFAULT_MIN_DELTA = 3.0
@@ -20,4 +25,13 @@ DEFAULT_BATTERY_CAPACITY_MAH = 550.0
 DEFAULT_SLEEP_CURRENT_UA = 80.0
 DEFAULT_SERVO_CURRENT_MA = 200.0
 
+DEFAULT_BUZZER_LOW_ENABLED = False
+DEFAULT_BUZZER_LOW_THRESHOLD = 100.0
+DEFAULT_BUZZER_HIGH_ENABLED = False
+DEFAULT_BUZZER_HIGH_THRESHOLD = 5000.0
+
 PLATFORMS = ["sensor", "binary_sensor", "switch", "button"]
+
+STATIC_URL_BASE = "/jauge_nrf_static"
+PANEL_URL_PATH = "jauges-nrf"
+PANEL_COMPONENT_NAME = "jauge-nrf-panel"
